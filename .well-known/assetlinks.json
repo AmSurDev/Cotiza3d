@@ -1,1 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.amsurdev.cotiza3d",
+        "sha256_cert_fingerprints": ["CB:A2:44:76:EC:A2:AD:25:1E:92:5C:D2:BA:D7:34:CC:05:BC:BB:29:58:88:B8:E2:6C:64:DA:DC:24:07:D6:5D"]
+      }
+    }]
 
