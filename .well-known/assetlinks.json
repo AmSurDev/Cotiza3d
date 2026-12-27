@@ -1,8 +1,12 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.amsurdev.cotiza3d",
-        "sha256_cert_fingerprints": ["89:DC:18:13:E6:57:62:6E:4E:A7:1B:9C:6D:2B:37:59:D0:14:1B:EE:5F:AE:96:76:FD:E0:A5:73:65:F4:33:F3"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.amsurdev.cotiza3d",
+      "sha256_cert_fingerprints": [
+        "89:DC:18:13:E6:57:62:6E:4E:A7:1B:9C:6D:2B:37:59:D0:14:1B:EE:5F:AE:96:76:FD:E0:A5:73:65:F4:33:F3"
+      ]
+    }
+  }
+]
