@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cotiza3d-v4';
+const CACHE_NAME = 'cotiza3d-v5';
 const ASSETS = [
   '/Cotiza3d/',
   '/Cotiza3d/index.html',
