@@ -27,6 +27,27 @@
             -webkit-appearance: none;
             margin: 0;
         }
+        @media print {
+            body.printing-quote > :not(#quote-print-overlay) {
+                display: none !important;
+            }
+            #quote-print-overlay {
+                position: static !important;
+                inset: auto !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            #quote-print-toolbar {
+                display: none !important;
+            }
+            #quote-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="text-slate-800 pb-40">
@@ -110,7 +131,7 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <!-- Columna izquierda: Datos personales + Fechas a la izquierda -->
+                <!-- Columna izquierda: Datos personales + Teléfono con Llamar/WhatsApp + Fechas -->
                 <div class="space-y-2.5 text-left">
                     <div>
                         <label for="client-fullname" class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre y apellido</label>
@@ -122,7 +143,17 @@
                     </div>
                     <div>
                         <label for="client-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">Teléfono</label>
-                        <input id="client-phone" type="tel" placeholder="Ej: +54 9 291 0000000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+                        <div class="flex items-center gap-1.5">
+                            <input id="client-phone" type="tel" placeholder="Ej: +54 9 291 0000000" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+                            <a id="btn-call-client" href="tel:" title="Llamar por teléfono" class="bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold px-2.5 py-2 rounded-xl transition shrink-0 flex items-center gap-1">
+                                <span>📞</span>
+                                <span class="hidden sm:inline">Llamar</span>
+                            </a>
+                            <a id="btn-wa-client" href="#" target="_blank" rel="noopener noreferrer" title="Enviar WhatsApp" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-2 rounded-xl transition shrink-0 flex items-center gap-1">
+                                <span>💬</span>
+                                <span class="hidden sm:inline">WA</span>
+                            </a>
+                        </div>
                     </div>
                     <div>
                         <label for="client-email" class="block text-[11px] font-semibold text-slate-600 mb-1">Email</label>
@@ -142,7 +173,7 @@
                     </div>
                 </div>
 
-                <!-- Columna derecha: Resumen rápido del cliente -->
+                <!-- Columna derecha: Vista previa del cliente -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-1.5 text-left">
                     <div class="text-[11px] font-bold text-slate-500 uppercase">Vista previa en presupuesto</div>
                     <div id="client-preview-box" class="text-slate-700 leading-relaxed space-y-0.5">
@@ -446,21 +477,24 @@
     </main>
 
     <!-- Barra Inferior Fija -->
-    <footer class="fixed bottom-0 inset-x-0 bg-slate-900 text-white border-t border-slate-800 px-4 py-3 z-30 shadow-2xl">
-        <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+    <footer class="fixed bottom-0 inset-x-0 bg-slate-900 text-white border-t border-slate-800 px-3 sm:px-4 py-3 z-30 shadow-2xl">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
             <div class="min-w-0">
                 <div class="text-[11px] text-slate-400 font-medium truncate">
                     Total final (<span id="out-qty-label">1 u.</span> · <span id="out-unit-price-mini">$ 0 c/u</span>)
                 </div>
-                <div id="out-final-price" class="text-xl sm:text-2xl font-extrabold text-emerald-400 leading-tight truncate">$ 0</div>
+                <div id="out-final-price" class="text-lg sm:text-2xl font-extrabold text-emerald-400 leading-tight truncate">$ 0</div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <button id="btn-save-order" type="button" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs px-3 py-2.5 rounded-xl border border-slate-700 transition cursor-pointer">
-                    Guardar en BD
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btn-save-order" type="button" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs px-2.5 py-2.5 rounded-xl border border-slate-700 transition cursor-pointer">
+                    Guardar
                 </button>
-                <button id="btn-copy-whatsapp" type="button" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-md transition cursor-pointer">
-                    Copiar presupuesto
+                <button id="btn-copy-whatsapp" type="button" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    Copiar
+                </button>
+                <button id="btn-pdf-quote" type="button" class="bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    PDF formal
                 </button>
             </div>
         </div>
@@ -505,6 +539,99 @@
         </div>
     </div>
 
+    <!-- Vista Previa / Exportación PDF Formal -->
+    <div id="quote-print-overlay" class="fixed inset-0 bg-slate-950/75 z-50 hidden overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-3xl mx-auto space-y-3">
+            <div id="quote-print-toolbar" class="bg-slate-900 text-white rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-xl">
+                <div class="text-xs font-bold">Presupuesto Formal (Guardar como PDF / Imprimir)</div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-print-now" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
+                        Descargar / Imprimir PDF
+                    </button>
+                    <button id="btn-close-pdf" type="button" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3 py-2 rounded-xl cursor-pointer">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+
+            <div id="quote-sheet" class="bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
+                <div class="flex items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-sky-700">AmSurDev · Impresión 3D</div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">PRESUPUESTO FORMAL</h2>
+                        <p class="text-xs text-slate-500 mt-1">Contacto: amsurdev@gmail.com</p>
+                    </div>
+                    <div class="text-right text-xs text-slate-600 space-y-0.5">
+                        <div><strong class="text-slate-900">N°:</strong> <span id="pdf-quote-num">-</span></div>
+                        <div><strong class="text-slate-900">Emisión:</strong> <span id="pdf-issue-date">-</span></div>
+                        <div><strong class="text-slate-900">Validez:</strong> 15 días</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1 text-left">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-500 mb-1">Datos del cliente</div>
+                        <div id="pdf-client-block" class="space-y-0.5 text-slate-800"></div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1 text-left">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-500 mb-1">Fechas y tecnología</div>
+                        <div id="pdf-meta-block" class="space-y-0.5 text-slate-800"></div>
+                    </div>
+                </div>
+
+                <div class="overflow-hidden border border-slate-200 rounded-xl">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-900 text-white">
+                            <tr>
+                                <th class="py-2.5 px-3">Concepto / Trabajo</th>
+                                <th class="py-2.5 px-3 text-center">Cant.</th>
+                                <th class="py-2.5 px-3 text-right">Unitario</th>
+                                <th class="py-2.5 px-3 text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr>
+                                <td class="py-3 px-3">
+                                    <div id="pdf-job-name" class="font-bold text-slate-900"></div>
+                                    <div id="pdf-job-notes" class="text-[11px] text-slate-500 mt-0.5"></div>
+                                </td>
+                                <td id="pdf-job-qty" class="py-3 px-3 text-center font-bold"></td>
+                                <td id="pdf-unit-before" class="py-3 px-3 text-right"></td>
+                                <td id="pdf-subtotal" class="py-3 px-3 text-right font-semibold"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex justify-end">
+                    <div class="w-full sm:w-80 space-y-1.5 text-xs">
+                        <div class="flex justify-between py-1 border-b border-slate-100">
+                            <span class="text-slate-600">Subtotal antes de descuento:</span>
+                            <span id="pdf-sum-sub" class="font-semibold"></span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-100 text-sky-700 font-bold">
+                            <span id="pdf-sum-disc-label">Descuento por cantidad:</span>
+                            <span id="pdf-sum-disc"></span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-100 text-slate-600">
+                            <span>Unitario final con descuento:</span>
+                            <span id="pdf-sum-unit-final" class="font-semibold"></span>
+                        </div>
+                        <div class="flex justify-between py-2 text-base font-extrabold text-slate-900 border-t-2 border-slate-900">
+                            <span>TOTAL A PAGAR:</span>
+                            <span id="pdf-sum-total" class="text-emerald-700"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 text-[11px] text-slate-500 space-y-1">
+                    <p>• Los tiempos de entrega son estimativos y comienzan a correr una vez confirmada la seña/orden.</p>
+                    <p>• Presupuesto generado con Cotiza3D (AmSurDev).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         let mode = 'fdm';
@@ -543,6 +670,26 @@
             const d = new Date();
             const off = d.getTimezoneOffset() * 60000;
             return new Date(d.getTime() - off).toISOString().slice(0, 10);
+        }
+
+        function normalizePhone(raw) {
+            return String(raw || '').replace(/[^\d+]/g, '');
+        }
+
+        function updateContactLinks(rec) {
+            const rawPhone = $('client-phone').value.trim();
+            const cleaned = normalizePhone(rawPhone);
+            const digitsOnly = cleaned.replace(/\D/g, '');
+
+            $('btn-call-client').setAttribute('href', cleaned ? ('tel:' + cleaned) : 'tel:');
+            if (digitsOnly.length >= 7) {
+                const msg = encodeURIComponent(buildWhatsappText(rec));
+                $('btn-wa-client').setAttribute('href', 'https://wa.me/' + digitsOnly + '?text=' + msg);
+                $('btn-wa-client').classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                $('btn-wa-client').setAttribute('href', '#');
+                $('btn-wa-client').classList.add('opacity-50', 'pointer-events-none');
+            }
         }
 
         function setMode(newMode) {
@@ -802,6 +949,7 @@
                 pricing: {
                     currency: $('currency-select').value,
                     unitCost: unitCost,
+                    unitPriceBeforeDiscount: unitPriceBeforeDiscount,
                     subtotal: subtotalBeforeDiscount,
                     discountPct: discountPct,
                     discountAmount: discountAmount,
@@ -811,6 +959,7 @@
                 }
             };
 
+            updateContactLinks(lastCalc);
             savePrefs();
         }
 
@@ -864,6 +1013,62 @@
             }
         });
 
+        // PDF Formal (vista imprimible)
+        function openPdfQuote() {
+            if (!lastCalc) return;
+            const c = lastCalc.client;
+            const j = lastCalc.job;
+            const p = lastCalc.pricing;
+
+            $('pdf-quote-num').textContent = 'C3D-' + String(lastCalc.id).slice(-6);
+            $('pdf-issue-date').textContent = todayIso();
+
+            const clientLines = [
+                '<div><strong>Nombre:</strong> ' + escapeHtml(c.fullname || 'No especificado') + '</div>',
+                '<div><strong>Dirección:</strong> ' + escapeHtml(c.address || '-') + '</div>',
+                '<div><strong>Teléfono:</strong> ' + escapeHtml(c.phone || '-') + '</div>',
+                '<div><strong>Email:</strong> ' + escapeHtml(c.email || '-') + '</div>'
+            ];
+            $('pdf-client-block').innerHTML = clientLines.join('');
+
+            const metaLines = [
+                '<div><strong>Fecha de pedido:</strong> ' + escapeHtml(c.orderDate || '-') + '</div>',
+                '<div><strong>Fecha de entrega:</strong> ' + escapeHtml(c.deliveryDate || '-') + '</div>',
+                '<div><strong>Tecnología:</strong> ' + escapeHtml(lastCalc.modeLabel) + '</div>',
+                '<div><strong>Detalle técnico:</strong> ' + escapeHtml(j.detailLine || '-') + '</div>'
+            ];
+            $('pdf-meta-block').innerHTML = metaLines.join('');
+
+            $('pdf-job-name').textContent = j.name;
+            $('pdf-job-notes').textContent = j.notes || 'Sin observaciones adicionales.';
+            $('pdf-job-qty').textContent = j.qty;
+            $('pdf-unit-before').textContent = formatMoney(p.unitPriceBeforeDiscount || (p.subtotal / j.qty));
+            $('pdf-subtotal').textContent = formatMoney(p.subtotal);
+
+            $('pdf-sum-sub').textContent = formatMoney(p.subtotal);
+            $('pdf-sum-disc-label').textContent = 'Descuento por cantidad (' + p.discountPct + '%):';
+            $('pdf-sum-disc').textContent = '- ' + formatMoney(p.discountAmount);
+            $('pdf-sum-unit-final').textContent = formatMoney(p.finalUnitPrice);
+            $('pdf-sum-total').textContent = formatMoney(p.finalPrice);
+
+            $('quote-print-overlay').classList.remove('hidden');
+        }
+
+        function closePdfQuote() {
+            $('quote-print-overlay').classList.add('hidden');
+            document.body.classList.remove('printing-quote');
+        }
+
+        $('btn-pdf-quote').addEventListener('click', openPdfQuote);
+        $('btn-close-pdf').addEventListener('click', closePdfQuote);
+        $('btn-print-now').addEventListener('click', function () {
+            document.body.classList.add('printing-quote');
+            window.print();
+        });
+        window.addEventListener('afterprint', function () {
+            document.body.classList.remove('printing-quote');
+        });
+
         // Base de datos local
         function getDb() {
             try { return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); } catch (_e) { return []; }
@@ -893,8 +1098,7 @@
         $('saved-clients-picker').addEventListener('change', function (e) {
             const key = e.target.value;
             if (!key) return;
-            const list = getDb();
-            const found = list.find(function (item) {
+            const found = getDb().find(function (item) {
                 return ((item.client.fullname || '').toLowerCase() + '|' + (item.client.phone || '')) === key;
             });
             if (!found) return;
