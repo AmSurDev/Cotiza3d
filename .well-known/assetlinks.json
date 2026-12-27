@@ -3,7 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.amsurdev.cotiza3d",
-        "sha256_cert_fingerprints": ["CB:A2:44:76:EC:A2:AD:25:1E:92:5C:D2:BA:D7:34:CC:05:BC:BB:29:58:88:B8:E2:6C:64:DA:DC:24:07:D6:5D"]
+        "sha256_cert_fingerprints": ["89:DC:18:13:E6:57:62:6E:4E:A7:1B:9C:6D:2B:37:59:D0:14:1B:EE:5F:AE:96:76:FD:E0:A5:73:65:F4:33:F3"]
       }
     }]
-
