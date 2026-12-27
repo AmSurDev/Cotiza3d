@@ -2,8 +2,8 @@
 
 Calculadora de costos y generador de presupuestos para impresión 3D (**FDM** y **Resina SLA/MSLA**), desarrollada como PWA y empaquetada para Android por **AmSurDev**.
 
-🔗 **App online (GitHub Pages):** https://okyl75.github.io/Cotiza3d/  
-🔒 **Política de privacidad:** https://okyl75.github.io/Cotiza3d/privacidad.html
+🔗 **App online (GitHub Pages):** https://AmSurDev.github.io/Cotiza3d/  
+🔒 **Política de privacidad:** https://AmSurDev.github.io/Cotiza3d/privacidad.html
 
 ---
 
