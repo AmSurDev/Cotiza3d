@@ -29,11 +29,11 @@
         }
     </style>
 </head>
-<body class="text-slate-800 pb-36">
+<body class="text-slate-800 pb-40">
 
     <!-- Header -->
     <header class="bg-slate-900 text-white px-4 py-3 sticky top-0 z-30 shadow-md">
-        <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -54,14 +54,14 @@
                     <option value="US$">US$ (USD)</option>
                     <option value="€">€ (EUR)</option>
                 </select>
-                <button id="btn-history" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
-                    Historial
+                <button id="btn-db" type="button" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+                    Base Clientes
                 </button>
             </div>
         </div>
     </header>
 
-    <main class="max-w-2xl mx-auto p-3 sm:p-4 space-y-3.5">
+    <main class="max-w-3xl mx-auto p-3 sm:p-4 space-y-3.5">
 
         <!-- Selector de Tecnología -->
         <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-2 gap-1.5">
@@ -73,24 +73,87 @@
             </button>
         </div>
 
-        <!-- Datos del Proyecto -->
+        <!-- ==================== SECCIÓN 1: TRABAJO ==================== -->
         <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div class="sm:col-span-2">
-                    <label for="project-name" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre de la pieza / cliente</label>
-                    <input id="project-name" type="text" placeholder="Ej: Engranaje PETG / Figura 15 cm" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="font-bold text-sm text-slate-900">Trabajo / Pieza</h2>
+                <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">Datos del pedido</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <div class="sm:col-span-3">
+                    <label for="project-name" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre del trabajo / pieza</label>
+                    <input id="project-name" type="text" placeholder="Ej: Carcasas sensor ESP32 / Lote llaveros" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
                 </div>
                 <div>
-                    <label for="project-qty" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Cantidad (unidades)</label>
+                    <label for="project-qty" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Cantidad</label>
                     <input id="project-qty" type="number" min="1" step="1" value="1" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+                </div>
+            </div>
+
+            <div>
+                <label for="project-notes" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Detalle / terminación (opcional)</label>
+                <input id="project-notes" type="text" placeholder="Ej: Infill 20%, color negro mate, entrega en caja" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 2: CLIENTE (IZQUIERDA) ==================== -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h2 class="font-bold text-sm text-slate-900">Cliente</h2>
+                <div class="flex items-center gap-2">
+                    <select id="saved-clients-picker" aria-label="Autocompletar cliente guardado" class="bg-slate-50 border border-slate-300 rounded-xl text-xs px-2.5 py-1.5 font-medium text-slate-700">
+                        <option value="">Cargar cliente guardado...</option>
+                    </select>
+                    <button id="btn-clear-client" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Limpiar</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                <!-- Columna izquierda: Datos personales + Fechas a la izquierda -->
+                <div class="space-y-2.5 text-left">
+                    <div>
+                        <label for="client-fullname" class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre y apellido</label>
+                        <input id="client-fullname" type="text" placeholder="Ej: Juan Pérez" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label for="client-address" class="block text-[11px] font-semibold text-slate-600 mb-1">Dirección</label>
+                        <input id="client-address" type="text" placeholder="Ej: Av. Colón 1234, Bahía Blanca" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label for="client-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">Teléfono</label>
+                        <input id="client-phone" type="tel" placeholder="Ej: +54 9 291 0000000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label for="client-email" class="block text-[11px] font-semibold text-slate-600 mb-1">Email</label>
+                        <input id="client-email" type="email" placeholder="Ej: cliente@correo.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+                    </div>
+
+                    <!-- Fechas alineadas a la izquierda -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+                        <div>
+                            <label for="order-date" class="block text-[11px] font-semibold text-slate-600 mb-1">Fecha de pedido</label>
+                            <input id="order-date" type="date" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium">
+                        </div>
+                        <div>
+                            <label for="delivery-date" class="block text-[11px] font-semibold text-slate-600 mb-1">Fecha de entrega</label>
+                            <input id="delivery-date" type="date" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna derecha: Resumen rápido del cliente -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-1.5 text-left">
+                    <div class="text-[11px] font-bold text-slate-500 uppercase">Vista previa en presupuesto</div>
+                    <div id="client-preview-box" class="text-slate-700 leading-relaxed space-y-0.5">
+                        <div class="text-slate-400 italic">Completá los datos del cliente a la izquierda.</div>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- ==================== SECCIÓN FILAMENTO (FDM) ==================== -->
         <div id="panel-fdm" class="space-y-3.5">
-
-            <!-- Material y Bobina -->
             <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
                 <div class="flex items-center justify-between">
                     <h2 class="font-bold text-sm text-slate-900">1. Material y Bobina</h2>
@@ -130,7 +193,7 @@
                 </div>
             </section>
 
-            <!-- Purgado y Cambio de Color (Multicolor) -->
+            <!-- Purgado y Cambio de Color -->
             <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div>
@@ -152,7 +215,6 @@
                     <div id="purge-direct-box">
                         <label for="fdm-purge-grams-direct" class="block text-[11px] font-semibold text-slate-600 mb-1">Total purga + torre de limpieza (g)</label>
                         <input id="fdm-purge-grams-direct" type="number" min="0" step="0.1" value="0" class="w-full px-3 py-2 bg-amber-50/70 border border-amber-300 rounded-xl text-sm font-bold">
-                        <p class="text-[10px] text-slate-500 mt-1">Dato de "Flushed + Prime Tower" que muestra OrcaSlicer / Bambu Studio.</p>
                     </div>
 
                     <div id="purge-auto-box" class="hidden grid grid-cols-3 gap-2">
@@ -177,7 +239,6 @@
                 </div>
             </section>
 
-            <!-- Energía y Desgaste Máquina FDM -->
             <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
                 <h2 class="font-bold text-sm text-slate-900">3. Electricidad y Desgaste Impresora</h2>
                 <div class="grid grid-cols-3 gap-2">
@@ -199,8 +260,6 @@
 
         <!-- ==================== SECCIÓN RESINA (SLA/MSLA) ==================== -->
         <div id="panel-resin" class="hidden space-y-3.5">
-
-            <!-- Resina y Volumen -->
             <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
                 <div class="flex items-center justify-between">
                     <h2 class="font-bold text-sm text-slate-900">1. Resina y Volumen</h2>
@@ -239,13 +298,11 @@
                 </div>
             </section>
 
-            <!-- Consumibles de Resina (IPA, FEP, LCD, Guantes) -->
             <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
                 <div>
                     <h2 class="font-bold text-sm text-slate-900">2. Lavado (IPA), FEP/LCD y Energía</h2>
                     <p class="text-[11px] text-slate-500">Consumibles críticos propios de impresión en resina</p>
                 </div>
-
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <div>
                         <label for="resin-ipa-cost" class="block text-[11px] font-semibold text-slate-600 mb-1">Lavado IPA / guantes</label>
@@ -263,7 +320,7 @@
             </section>
         </div>
 
-        <!-- ==================== SECCIÓN COMÚN: FALLOS, MANO DE OBRA Y MARGEN ==================== -->
+        <!-- ==================== MANO DE OBRA, RIESGO, GANANCIA Y DESCUENTO ==================== -->
         <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
             <h2 class="font-bold text-sm text-slate-900">Mano de Obra, Riesgo y Ganancia</h2>
 
@@ -292,99 +349,183 @@
                     <span id="margin-badge" class="font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">100% (x2.0)</span>
                 </div>
                 <input id="common-margin-pct" type="range" min="10" max="400" step="5" value="100" class="w-full accent-emerald-600 cursor-pointer">
-                <div class="flex justify-between text-[10px] text-slate-400 font-medium">
-                    <span>10% (Mayorista)</span>
-                    <span>100% (Estándar x2)</span>
-                    <span>250% (Detalle/Única)</span>
-                    <span>400%</span>
+            </div>
+
+            <!-- Descuento por cantidad -->
+            <div class="pt-2.5 border-t border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-xs sm:text-sm text-slate-900">Descuento por cantidad</h3>
+                        <p class="text-[11px] text-slate-500">Aplica automáticamente según el número de piezas</p>
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input id="discount-enabled" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600">
+                        <span class="text-xs font-bold text-slate-700">Activar</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] font-bold text-slate-500">Desde <input id="tier1-min" type="number" min="2" value="5" class="w-11 bg-white border border-slate-300 rounded px-1 py-0.5 text-center font-bold text-slate-800"> u.</div>
+                        <div class="mt-1 flex items-center gap-1">
+                            <input id="tier1-pct" type="number" min="0" max="80" value="5" class="w-full bg-white border border-slate-300 rounded px-1.5 py-1 font-bold">
+                            <span class="font-bold text-slate-500">%</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] font-bold text-slate-500">Desde <input id="tier2-min" type="number" min="2" value="10" class="w-11 bg-white border border-slate-300 rounded px-1 py-0.5 text-center font-bold text-slate-800"> u.</div>
+                        <div class="mt-1 flex items-center gap-1">
+                            <input id="tier2-pct" type="number" min="0" max="80" value="10" class="w-full bg-white border border-slate-300 rounded px-1.5 py-1 font-bold">
+                            <span class="font-bold text-slate-500">%</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] font-bold text-slate-500">Desde <input id="tier3-min" type="number" min="2" value="25" class="w-11 bg-white border border-slate-300 rounded px-1 py-0.5 text-center font-bold text-slate-800"> u.</div>
+                        <div class="mt-1 flex items-center gap-1">
+                            <input id="tier3-pct" type="number" min="0" max="80" value="15" class="w-full bg-white border border-slate-300 rounded px-1.5 py-1 font-bold">
+                            <span class="font-bold text-slate-500">%</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-[10px] font-bold text-slate-500">Desde <input id="tier4-min" type="number" min="2" value="50" class="w-11 bg-white border border-slate-300 rounded px-1 py-0.5 text-center font-bold text-slate-800"> u.</div>
+                        <div class="mt-1 flex items-center gap-1">
+                            <input id="tier4-pct" type="number" min="0" max="80" value="20" class="w-full bg-white border border-slate-300 rounded px-1.5 py-1 font-bold">
+                            <span class="font-bold text-slate-500">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <label for="discount-manual-pct" class="font-semibold text-slate-600">Descuento manual (opcional, 0 = usar tramo):</label>
+                    <div class="flex items-center gap-1 w-24">
+                        <input id="discount-manual-pct" type="number" min="0" max="80" step="1" value="0" class="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-right">
+                        <span class="font-bold text-slate-500">%</span>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- Desglose Detallado -->
         <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2 text-xs">
-            <h3 class="font-bold text-slate-900 text-sm">Desglose por unidad</h3>
+            <h3 class="font-bold text-slate-900 text-sm">Desglose del presupuesto</h3>
             <div class="divide-y divide-slate-100">
                 <div class="py-1.5 flex justify-between">
-                    <span class="text-slate-600">Material principal:</span>
+                    <span class="text-slate-600">Material principal (c/u):</span>
                     <span id="out-mat-cost" class="font-semibold text-slate-900">$ 0</span>
                 </div>
                 <div id="out-purge-row" class="py-1.5 flex justify-between">
-                    <span class="text-amber-700 font-medium">Desperdicio purgado / torre:</span>
+                    <span class="text-amber-700 font-medium">Desperdicio purgado / torre (c/u):</span>
                     <span id="out-purge-cost" class="font-semibold text-amber-800">$ 0</span>
                 </div>
                 <div class="py-1.5 flex justify-between">
-                    <span class="text-slate-600">Energía + desgaste máquina/consumibles:</span>
+                    <span class="text-slate-600">Energía + desgaste/consumibles (c/u):</span>
                     <span id="out-machine-cost" class="font-semibold text-slate-900">$ 0</span>
                 </div>
                 <div class="py-1.5 flex justify-between">
-                    <span class="text-slate-600">Mano de obra + extras + margen fallos:</span>
+                    <span class="text-slate-600">Mano de obra + extras + fallos (c/u):</span>
                     <span id="out-labor-fail-cost" class="font-semibold text-slate-900">$ 0</span>
                 </div>
-                <div class="py-1.5 flex justify-between font-bold text-slate-800">
+                <div class="py-1.5 flex justify-between font-semibold text-slate-800">
                     <span>Costo real de producción (c/u):</span>
                     <span id="out-unit-cost">$ 0</span>
                 </div>
+                <div class="py-1.5 flex justify-between font-semibold text-slate-900">
+                    <span>Subtotal antes de descuento (<span id="out-sub-qty">1 u.</span>):</span>
+                    <span id="out-subtotal">$ 0</span>
+                </div>
+                <div class="py-1.5 flex justify-between font-bold text-sky-700">
+                    <span id="out-discount-label">Descuento por cantidad (0%):</span>
+                    <span id="out-discount-amount">- $ 0</span>
+                </div>
                 <div class="py-1.5 flex justify-between font-bold text-emerald-700">
-                    <span>Ganancia neta estimada (total):</span>
+                    <span>Ganancia neta estimada (post-descuento):</span>
                     <span id="out-total-profit">$ 0</span>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Barra Inferior Fija de Resultado y Acción -->
+    <!-- Barra Inferior Fija -->
     <footer class="fixed bottom-0 inset-x-0 bg-slate-900 text-white border-t border-slate-800 px-4 py-3 z-30 shadow-2xl">
-        <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
             <div class="min-w-0">
                 <div class="text-[11px] text-slate-400 font-medium truncate">
-                    Precio sugerido (<span id="out-qty-label">1 u.</span> · <span id="out-unit-price-mini">$ 0 c/u</span>)
+                    Total final (<span id="out-qty-label">1 u.</span> · <span id="out-unit-price-mini">$ 0 c/u</span>)
                 </div>
                 <div id="out-final-price" class="text-xl sm:text-2xl font-extrabold text-emerald-400 leading-tight truncate">$ 0</div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button id="btn-save-quote" type="button" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs px-3 py-2.5 rounded-xl border border-slate-700 transition cursor-pointer">
-                    Guardar
+                <button id="btn-save-order" type="button" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs px-3 py-2.5 rounded-xl border border-slate-700 transition cursor-pointer">
+                    Guardar en BD
                 </button>
-                <button id="btn-copy-whatsapp" type="button" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5">
-                    <span>Copiar presupuesto</span>
+                <button id="btn-copy-whatsapp" type="button" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    Copiar presupuesto
                 </button>
             </div>
         </div>
     </footer>
 
-    <!-- Toast de confirmación -->
+    <!-- Toast -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-slate-700 z-50 hidden"></div>
 
-    <!-- Modal Historial -->
-    <div id="modal-history" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-                <h2 class="font-bold text-sm">Cotizaciones guardadas</h2>
-                <button id="close-history" type="button" class="bg-slate-800 text-slate-200 hover:text-white text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer">Cerrar</button>
+    <!-- Modal Base de Datos Clientes / Trabajos -->
+    <div id="modal-db" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h2 class="font-bold text-sm">Base de Clientes y Trabajos</h2>
+                    <p class="text-[11px] text-slate-400">Buscá por cliente, fecha o trabajo realizado</p>
+                </div>
+                <button id="close-db" type="button" class="bg-slate-800 text-slate-200 hover:text-white text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer">Cerrar</button>
             </div>
-            <div id="history-list" class="p-3 space-y-2 max-h-[65vh] overflow-y-auto text-xs"></div>
-            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
-                <button id="clear-history" type="button" class="text-rose-600 font-bold text-xs cursor-pointer">Borrar historial</button>
-                <button id="done-history" type="button" class="bg-slate-900 text-white font-bold text-xs px-4 py-1.5 rounded-xl cursor-pointer">Listo</button>
+
+            <div class="p-3 border-b border-slate-200 bg-slate-50 grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
+                <input id="db-search-input" type="text" placeholder="Buscar..." class="sm:col-span-2 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <select id="db-search-field" class="px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                    <option value="all">Todo (Cliente / Fecha / Trabajo)</option>
+                    <option value="client">Solo Cliente</option>
+                    <option value="date">Solo Fecha</option>
+                    <option value="job">Solo Trabajo</option>
+                </select>
+            </div>
+
+            <div id="db-list" class="p-3 space-y-2 overflow-y-auto flex-1 text-xs"></div>
+
+            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap shrink-0">
+                <div class="flex items-center gap-2">
+                    <button id="btn-export-db" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">Exportar JSON</button>
+                    <label class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">
+                        Importar JSON
+                        <input id="input-import-db" type="file" accept="application/json" class="hidden">
+                    </label>
+                </div>
+                <button id="clear-db" type="button" class="text-rose-600 font-bold text-xs cursor-pointer">Vaciar BD</button>
             </div>
         </div>
     </div>
 
     <script>
     document.addEventListener('DOMContentLoaded', function () {
-        let mode = 'fdm'; // 'fdm' | 'resin'
-        let purgeMode = 'direct'; // 'direct' | 'auto'
+        let mode = 'fdm';
+        let purgeMode = 'direct';
+        const DB_KEY = 'cotiza3d_orders_db';
+        const PREFS_KEY = 'cotiza3d_prefs_v2';
 
         const $ = function (id) { return document.getElementById(id); };
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, function (m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+            });
+        }
 
         function showToast(msg) {
             const t = $('toast');
             t.textContent = msg;
             t.classList.remove('hidden');
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2200);
+            window._toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2300);
         }
 
         function formatMoney(val) {
@@ -398,7 +539,12 @@
             return isNaN(v) || v < 0 ? 0 : v;
         }
 
-        // Tabs FDM / Resina
+        function todayIso() {
+            const d = new Date();
+            const off = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - off).toISOString().slice(0, 10);
+        }
+
         function setMode(newMode) {
             mode = newMode;
             if (mode === 'fdm') {
@@ -418,7 +564,6 @@
         $('tab-fdm').addEventListener('click', function () { setMode('fdm'); });
         $('tab-resin').addEventListener('click', function () { setMode('resin'); });
 
-        // Toggle Multicolor
         $('fdm-multicolor-toggle').addEventListener('change', function (e) {
             $('fdm-multicolor-body').classList.toggle('hidden', !e.target.checked);
             calculate();
@@ -442,6 +587,47 @@
             calculate();
         });
 
+        function getDiscountPct(qty) {
+            if (!$('discount-enabled').checked) return 0;
+            const manual = num('discount-manual-pct');
+            if (manual > 0) return Math.min(80, manual);
+
+            const tiers = [
+                { min: num('tier4-min'), pct: num('tier4-pct') },
+                { min: num('tier3-min'), pct: num('tier3-pct') },
+                { min: num('tier2-min'), pct: num('tier2-pct') },
+                { min: num('tier1-min'), pct: num('tier1-pct') }
+            ].sort(function (a, b) { return b.min - a.min; });
+
+            for (let i = 0; i < tiers.length; i++) {
+                if (tiers[i].min > 0 && qty >= tiers[i].min) {
+                    return Math.min(80, tiers[i].pct);
+                }
+            }
+            return 0;
+        }
+
+        function updateClientPreview() {
+            const name = $('client-fullname').value.trim();
+            const addr = $('client-address').value.trim();
+            const phone = $('client-phone').value.trim();
+            const email = $('client-email').value.trim();
+            const orderDate = $('order-date').value;
+            const deliveryDate = $('delivery-date').value;
+
+            const lines = [];
+            if (name) lines.push('<div><strong>Cliente:</strong> ' + escapeHtml(name) + '</div>');
+            if (addr) lines.push('<div><strong>Dirección:</strong> ' + escapeHtml(addr) + '</div>');
+            if (phone) lines.push('<div><strong>Teléfono:</strong> ' + escapeHtml(phone) + '</div>');
+            if (email) lines.push('<div><strong>Email:</strong> ' + escapeHtml(email) + '</div>');
+            if (orderDate) lines.push('<div><strong>Pedido:</strong> ' + escapeHtml(orderDate) + '</div>');
+            if (deliveryDate) lines.push('<div><strong>Entrega:</strong> ' + escapeHtml(deliveryDate) + '</div>');
+
+            $('client-preview-box').innerHTML = lines.length
+                ? lines.join('')
+                : '<div class="text-slate-400 italic">Completá los datos del cliente a la izquierda.</div>';
+        }
+
         function savePrefs() {
             const prefs = {
                 currency: $('currency-select').value,
@@ -457,35 +643,52 @@
                 resinWatts: $('resin-watts').value,
                 commonFailPct: $('common-fail-pct').value,
                 commonLaborHour: $('common-labor-hour').value,
-                commonMarginPct: $('common-margin-pct').value
+                commonMarginPct: $('common-margin-pct').value,
+                discountEnabled: $('discount-enabled').checked,
+                tier1Min: $('tier1-min').value, tier1Pct: $('tier1-pct').value,
+                tier2Min: $('tier2-min').value, tier2Pct: $('tier2-pct').value,
+                tier3Min: $('tier3-min').value, tier3Pct: $('tier3-pct').value,
+                tier4Min: $('tier4-min').value, tier4Pct: $('tier4-pct').value
             };
-            localStorage.setItem('cotiza3d_prefs', JSON.stringify(prefs));
+            localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
         }
 
         function loadPrefs() {
             try {
-                const prefs = JSON.parse(localStorage.getItem('cotiza3d_prefs') || 'null');
+                const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
                 if (!prefs) return;
-                if (prefs.currency) $('currency-select').value = prefs.currency;
-                if (prefs.fdmSpoolPrice) $('fdm-spool-price').value = prefs.fdmSpoolPrice;
-                if (prefs.fdmSpoolWeight) $('fdm-spool-weight').value = prefs.fdmSpoolWeight;
-                if (prefs.fdmWatts) $('fdm-watts').value = prefs.fdmWatts;
-                if (prefs.fdmKwhPrice) $('fdm-kwh-price').value = prefs.fdmKwhPrice;
-                if (prefs.fdmWearHour) $('fdm-wear-hour').value = prefs.fdmWearHour;
-                if (prefs.resinBottlePrice) $('resin-bottle-price').value = prefs.resinBottlePrice;
-                if (prefs.resinBottleMl) $('resin-bottle-ml').value = prefs.resinBottleMl;
-                if (prefs.resinIpaCost) $('resin-ipa-cost').value = prefs.resinIpaCost;
-                if (prefs.resinFepHour) $('resin-fep-hour').value = prefs.resinFepHour;
-                if (prefs.resinWatts) $('resin-watts').value = prefs.resinWatts;
-                if (prefs.commonFailPct) $('common-fail-pct').value = prefs.commonFailPct;
-                if (prefs.commonLaborHour) $('common-labor-hour').value = prefs.commonLaborHour;
-                if (prefs.commonMarginPct) $('common-margin-pct').value = prefs.commonMarginPct;
+                const map = {
+                    'currency-select': prefs.currency,
+                    'fdm-spool-price': prefs.fdmSpoolPrice,
+                    'fdm-spool-weight': prefs.fdmSpoolWeight,
+                    'fdm-watts': prefs.fdmWatts,
+                    'fdm-kwh-price': prefs.fdmKwhPrice,
+                    'fdm-wear-hour': prefs.fdmWearHour,
+                    'resin-bottle-price': prefs.resinBottlePrice,
+                    'resin-bottle-ml': prefs.resinBottleMl,
+                    'resin-ipa-cost': prefs.resinIpaCost,
+                    'resin-fep-hour': prefs.resinFepHour,
+                    'resin-watts': prefs.resinWatts,
+                    'common-fail-pct': prefs.commonFailPct,
+                    'common-labor-hour': prefs.commonLaborHour,
+                    'common-margin-pct': prefs.commonMarginPct,
+                    'tier1-min': prefs.tier1Min, 'tier1-pct': prefs.tier1Pct,
+                    'tier2-min': prefs.tier2Min, 'tier2-pct': prefs.tier2Pct,
+                    'tier3-min': prefs.tier3Min, 'tier3-pct': prefs.tier3Pct,
+                    'tier4-min': prefs.tier4Min, 'tier4-pct': prefs.tier4Pct
+                };
+                Object.keys(map).forEach(function (id) {
+                    if (map[id] !== undefined && map[id] !== null) $(id).value = map[id];
+                });
+                if (typeof prefs.discountEnabled === 'boolean') $('discount-enabled').checked = prefs.discountEnabled;
             } catch (_e) {}
         }
 
         let lastCalc = null;
 
         function calculate() {
+            updateClientPreview();
+
             const qty = Math.max(1, Math.round(num('project-qty') || 1));
             const failPct = num('common-fail-pct');
             const laborMins = num('common-labor-mins');
@@ -515,22 +718,19 @@
 
                 let purgeGrams = 0;
                 if ($('fdm-multicolor-toggle').checked) {
-                    if (purgeMode === 'direct') {
-                        purgeGrams = num('fdm-purge-grams-direct');
-                    } else {
-                        purgeGrams = (num('fdm-color-changes') * num('fdm-grams-per-purge')) + num('fdm-tower-grams');
-                    }
+                    purgeGrams = purgeMode === 'direct'
+                        ? num('fdm-purge-grams-direct')
+                        : (num('fdm-color-changes') * num('fdm-grams-per-purge')) + num('fdm-tower-grams');
                     const totalGrams = partGrams + purgeGrams;
                     const wasteShare = totalGrams > 0 ? Math.round((purgeGrams / totalGrams) * 100) : 0;
                     $('fdm-purge-summary').textContent = purgeGrams.toFixed(1) + ' g (' + wasteShare + '% del filamento)';
                 }
 
                 purgeCost = purgeGrams * costPerGram;
-                const energyCost = (watts / 1000) * hours * kwhPrice;
-                machineCost = energyCost + (hours * wearHour);
+                machineCost = ((watts / 1000) * hours * kwhPrice) + (hours * wearHour);
 
                 $('out-purge-row').classList.remove('hidden');
-                detailLine = 'Filamento ' + $('fdm-material-type').value + ' · ' + (partGrams + purgeGrams).toFixed(1) + ' g · ' + hours + ' hs';
+                detailLine = 'FDM ' + $('fdm-material-type').value + ' · ' + (partGrams + purgeGrams).toFixed(1) + ' g · ' + hours + ' hs';
             } else {
                 const bottlePrice = num('resin-bottle-price');
                 const bottleMl = Math.max(1, num('resin-bottle-ml'));
@@ -544,8 +744,7 @@
 
                 matCost = usedMl * costPerMl;
                 purgeCost = 0;
-                const energyCost = (watts / 1000) * hours * kwhPrice;
-                machineCost = energyCost + ipaCost + (hours * fepHour);
+                machineCost = ((watts / 1000) * hours * kwhPrice) + ipaCost + (hours * fepHour);
 
                 $('out-purge-row').classList.add('hidden');
                 detailLine = 'Resina ' + $('resin-type').value + ' · ' + usedMl.toFixed(1) + ' ml · ' + hours + ' hs';
@@ -557,105 +756,310 @@
             const laborAndFail = laborCost + extras + failCost;
 
             const unitCost = baseProduction + laborAndFail;
-            const unitPrice = unitCost * (1 + marginPct / 100);
-            const totalPrice = unitPrice * qty;
-            const totalProfit = (unitPrice - unitCost) * qty;
+            const unitPriceBeforeDiscount = unitCost * (1 + marginPct / 100);
+            const subtotalBeforeDiscount = unitPriceBeforeDiscount * qty;
+
+            const discountPct = getDiscountPct(qty);
+            const discountAmount = subtotalBeforeDiscount * (discountPct / 100);
+            const finalPrice = subtotalBeforeDiscount - discountAmount;
+            const finalUnitPrice = finalPrice / qty;
+            const totalCost = unitCost * qty;
+            const totalProfit = finalPrice - totalCost;
 
             $('out-mat-cost').textContent = formatMoney(matCost);
             $('out-purge-cost').textContent = formatMoney(purgeCost);
             $('out-machine-cost').textContent = formatMoney(machineCost);
             $('out-labor-fail-cost').textContent = formatMoney(laborAndFail);
             $('out-unit-cost').textContent = formatMoney(unitCost);
+            $('out-sub-qty').textContent = qty + ' u.';
+            $('out-subtotal').textContent = formatMoney(subtotalBeforeDiscount);
+            $('out-discount-label').textContent = 'Descuento por cantidad (' + discountPct + '%):';
+            $('out-discount-amount').textContent = '- ' + formatMoney(discountAmount);
             $('out-total-profit').textContent = formatMoney(totalProfit);
-            $('out-qty-label').textContent = qty + (qty === 1 ? ' u.' : ' u.');
-            $('out-unit-price-mini').textContent = formatMoney(unitPrice) + ' c/u';
-            $('out-final-price').textContent = formatMoney(totalPrice);
+
+            $('out-qty-label').textContent = qty + ' u.';
+            $('out-unit-price-mini').textContent = formatMoney(finalUnitPrice) + ' c/u';
+            $('out-final-price').textContent = formatMoney(finalPrice);
 
             lastCalc = {
-                name: ($('project-name').value.trim() || 'Pieza impresa en 3D'),
-                mode: mode === 'fdm' ? 'Filamento (FDM)' : 'Resina (SLA)',
-                detailLine: detailLine,
-                qty: qty,
-                unitPrice: formatMoney(unitPrice),
-                totalPrice: formatMoney(totalPrice),
-                unitCost: formatMoney(unitCost),
-                date: new Date().toLocaleDateString('es-AR')
+                id: Date.now(),
+                mode: mode,
+                modeLabel: mode === 'fdm' ? 'Filamento (FDM)' : 'Resina (SLA)',
+                job: {
+                    name: $('project-name').value.trim() || 'Pieza impresa en 3D',
+                    qty: qty,
+                    notes: $('project-notes').value.trim(),
+                    detailLine: detailLine
+                },
+                client: {
+                    fullname: $('client-fullname').value.trim(),
+                    address: $('client-address').value.trim(),
+                    phone: $('client-phone').value.trim(),
+                    email: $('client-email').value.trim(),
+                    orderDate: $('order-date').value || todayIso(),
+                    deliveryDate: $('delivery-date').value || ''
+                },
+                pricing: {
+                    currency: $('currency-select').value,
+                    unitCost: unitCost,
+                    subtotal: subtotalBeforeDiscount,
+                    discountPct: discountPct,
+                    discountAmount: discountAmount,
+                    finalUnitPrice: finalUnitPrice,
+                    finalPrice: finalPrice,
+                    profit: totalProfit
+                }
             };
 
             savePrefs();
         }
 
         document.querySelectorAll('input, select').forEach(function (el) {
+            if (el.id === 'db-search-input' || el.id === 'db-search-field' || el.id === 'saved-clients-picker' || el.id === 'input-import-db') return;
             el.addEventListener('input', calculate);
             el.addEventListener('change', calculate);
         });
 
-        // Copiar presupuesto listo para WhatsApp
+        function buildWhatsappText(rec) {
+            const c = rec.client;
+            const j = rec.job;
+            const p = rec.pricing;
+            const lines = ['📐 *Presupuesto Impresión 3D - Cotiza3D*'];
+
+            if (c.fullname || c.address || c.phone || c.email || c.orderDate || c.deliveryDate) {
+                lines.push('');
+                lines.push('*Cliente:*');
+                if (c.fullname) lines.push('• Nombre: ' + c.fullname);
+                if (c.address) lines.push('• Dirección: ' + c.address);
+                if (c.phone) lines.push('• Teléfono: ' + c.phone);
+                if (c.email) lines.push('• Email: ' + c.email);
+                if (c.orderDate) lines.push('• Fecha de pedido: ' + c.orderDate);
+                if (c.deliveryDate) lines.push('• Fecha de entrega: ' + c.deliveryDate);
+            }
+
+            lines.push('');
+            lines.push('*Trabajo:*');
+            lines.push('• Pieza: ' + j.name);
+            lines.push('• Tecnología: ' + rec.modeLabel);
+            lines.push('• Cantidad: ' + j.qty + (j.qty === 1 ? ' unidad' : ' unidades'));
+            if (j.notes) lines.push('• Detalle: ' + j.notes);
+
+            lines.push('');
+            lines.push('*Desglose:*');
+            lines.push('• Subtotal (' + j.qty + ' u.): ' + formatMoney(p.subtotal));
+            lines.push('• Descuento cantidad (' + p.discountPct + '%): -' + formatMoney(p.discountAmount));
+            lines.push('• Unitario final: ' + formatMoney(p.finalUnitPrice));
+            lines.push('• *Total final: ' + formatMoney(p.finalPrice) + '*');
+
+            return lines.join('\n');
+        }
+
         $('btn-copy-whatsapp').addEventListener('click', async function () {
             if (!lastCalc) return;
-            const text =
-                '📐 *Presupuesto Impresión 3D - Cotiza3D*\n' +
-                '• *Trabajo:* ' + lastCalc.name + '\n' +
-                '• *Tecnología:* ' + lastCalc.mode + '\n' +
-                '• *Cantidad:* ' + lastCalc.qty + (lastCalc.qty === 1 ? ' unidad' : ' unidades') + '\n' +
-                '• *Valor unitario:* ' + lastCalc.unitPrice + '\n' +
-                '• *Total estimado:* *' + lastCalc.totalPrice + '*';
-
             try {
-                await navigator.clipboard.writeText(text);
-                showToast('Presupuesto copiado para pegar en WhatsApp');
+                await navigator.clipboard.writeText(buildWhatsappText(lastCalc));
+                showToast('Presupuesto con desglose copiado');
             } catch (_e) {
                 showToast('No se pudo copiar automáticamente');
             }
         });
 
-        // Historial local
-        $('btn-save-quote').addEventListener('click', function () {
-            if (!lastCalc) return;
-            const list = JSON.parse(localStorage.getItem('cotiza3d_history') || '[]');
-            list.unshift(lastCalc);
-            localStorage.setItem('cotiza3d_history', JSON.stringify(list.slice(0, 25)));
-            showToast('Cotización guardada en el historial');
+        // Base de datos local
+        function getDb() {
+            try { return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); } catch (_e) { return []; }
+        }
+        function setDb(list) {
+            localStorage.setItem(DB_KEY, JSON.stringify(list));
+            refreshClientPicker();
+        }
+
+        function refreshClientPicker() {
+            const list = getDb();
+            const picker = $('saved-clients-picker');
+            const seen = new Map();
+            list.forEach(function (item) {
+                const key = (item.client.fullname || '').toLowerCase() + '|' + (item.client.phone || '');
+                if (item.client.fullname && !seen.has(key)) seen.set(key, item.client);
+            });
+            picker.innerHTML = '<option value="">Cargar cliente guardado...</option>';
+            seen.forEach(function (c, key) {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = c.fullname + (c.phone ? ' (' + c.phone + ')' : '');
+                picker.appendChild(opt);
+            });
+        }
+
+        $('saved-clients-picker').addEventListener('change', function (e) {
+            const key = e.target.value;
+            if (!key) return;
+            const list = getDb();
+            const found = list.find(function (item) {
+                return ((item.client.fullname || '').toLowerCase() + '|' + (item.client.phone || '')) === key;
+            });
+            if (!found) return;
+            $('client-fullname').value = found.client.fullname || '';
+            $('client-address').value = found.client.address || '';
+            $('client-phone').value = found.client.phone || '';
+            $('client-email').value = found.client.email || '';
+            calculate();
         });
 
-        function renderHistory() {
-            const list = JSON.parse(localStorage.getItem('cotiza3d_history') || '[]');
-            const container = $('history-list');
+        $('btn-clear-client').addEventListener('click', function () {
+            $('client-fullname').value = '';
+            $('client-address').value = '';
+            $('client-phone').value = '';
+            $('client-email').value = '';
+            $('saved-clients-picker').value = '';
+            calculate();
+        });
+
+        $('btn-save-order').addEventListener('click', function () {
+            if (!lastCalc) return;
+            const list = getDb();
+            list.unshift(Object.assign({}, lastCalc, { id: Date.now() }));
+            setDb(list.slice(0, 300));
+            showToast('Guardado en Base de Clientes y Trabajos');
+        });
+
+        function renderDb() {
+            const q = ($('db-search-input').value || '').trim().toLowerCase();
+            const field = $('db-search-field').value;
+            const list = getDb().filter(function (item) {
+                if (!q) return true;
+                const clientStr = [item.client.fullname, item.client.address, item.client.phone, item.client.email].join(' ').toLowerCase();
+                const dateStr = [item.client.orderDate, item.client.deliveryDate].join(' ').toLowerCase();
+                const jobStr = [item.job.name, item.job.notes, item.job.detailLine].join(' ').toLowerCase();
+                if (field === 'client') return clientStr.indexOf(q) !== -1;
+                if (field === 'date') return dateStr.indexOf(q) !== -1;
+                if (field === 'job') return jobStr.indexOf(q) !== -1;
+                return (clientStr + ' ' + dateStr + ' ' + jobStr).indexOf(q) !== -1;
+            });
+
+            const container = $('db-list');
             if (!list.length) {
-                container.innerHTML = '<div class="text-center text-slate-500 py-6">Todavía no guardaste cotizaciones.</div>';
+                container.innerHTML = '<div class="text-center text-slate-500 py-8">No hay registros que coincidan con la búsqueda.</div>';
                 return;
             }
+
             container.innerHTML = list.map(function (item) {
-                return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">' +
-                    '<div class="min-w-0">' +
-                        '<div class="font-bold text-slate-900 truncate">' + item.name + ' (' + item.qty + ' u.)</div>' +
-                        '<div class="text-[11px] text-slate-500 truncate">' + item.detailLine + ' · ' + item.date + '</div>' +
+                const c = item.client || {};
+                const j = item.job || {};
+                const p = item.pricing || {};
+                return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                        '<div class="min-w-0 text-left">' +
+                            '<div class="font-bold text-slate-900 truncate">' + escapeHtml(j.name || 'Trabajo') + ' <span class="text-sky-700">(' + (j.qty || 1) + ' u.)</span></div>' +
+                            '<div class="text-[11px] text-slate-700 font-medium truncate">' + escapeHtml(c.fullname || 'Sin cliente') + (c.phone ? ' · ' + escapeHtml(c.phone) : '') + '</div>' +
+                            '<div class="text-[10px] text-slate-500">Pedido: ' + escapeHtml(c.orderDate || '-') + ' · Entrega: ' + escapeHtml(c.deliveryDate || '-') + '</div>' +
+                        '</div>' +
+                        '<div class="text-right shrink-0">' +
+                            '<div class="font-extrabold text-emerald-700 text-sm">' + formatMoney(p.finalPrice || 0) + '</div>' +
+                            '<div class="text-[10px] text-sky-700 font-semibold">Desc: ' + (p.discountPct || 0) + '%</div>' +
+                        '</div>' +
                     '</div>' +
-                    '<div class="text-right shrink-0">' +
-                        '<div class="font-extrabold text-emerald-700">' + item.totalPrice + '</div>' +
-                        '<div class="text-[10px] text-slate-400">Costo: ' + item.unitCost + '</div>' +
+                    '<div class="flex items-center gap-2 pt-1 border-t border-slate-200/70">' +
+                        '<button type="button" data-load="' + item.id + '" class="db-load bg-slate-900 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg cursor-pointer">Cargar</button>' +
+                        '<button type="button" data-copy="' + item.id + '" class="db-copy bg-emerald-600 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg cursor-pointer">Copiar WP</button>' +
+                        '<button type="button" data-del="' + item.id + '" class="db-del ml-auto text-rose-600 font-bold text-[11px] px-2 py-1 cursor-pointer">Eliminar</button>' +
                     '</div>' +
                 '</div>';
             }).join('');
+
+            container.querySelectorAll('.db-load').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const rec = getDb().find(function (x) { return String(x.id) === btn.dataset.load; });
+                    if (!rec) return;
+                    $('project-name').value = rec.job.name || '';
+                    $('project-qty').value = rec.job.qty || 1;
+                    $('project-notes').value = rec.job.notes || '';
+                    $('client-fullname').value = rec.client.fullname || '';
+                    $('client-address').value = rec.client.address || '';
+                    $('client-phone').value = rec.client.phone || '';
+                    $('client-email').value = rec.client.email || '';
+                    $('order-date').value = rec.client.orderDate || '';
+                    $('delivery-date').value = rec.client.deliveryDate || '';
+                    setMode(rec.mode === 'resin' ? 'resin' : 'fdm');
+                    closeDb();
+                    showToast('Pedido cargado en la calculadora');
+                });
+            });
+
+            container.querySelectorAll('.db-copy').forEach(function (btn) {
+                btn.addEventListener('click', async function () {
+                    const rec = getDb().find(function (x) { return String(x.id) === btn.dataset.copy; });
+                    if (!rec) return;
+                    try {
+                        await navigator.clipboard.writeText(buildWhatsappText(rec));
+                        showToast('Presupuesto copiado');
+                    } catch (_e) {
+                        showToast('No se pudo copiar');
+                    }
+                });
+            });
+
+            container.querySelectorAll('.db-del').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const next = getDb().filter(function (x) { return String(x.id) !== btn.dataset.del; });
+                    setDb(next);
+                    renderDb();
+                });
+            });
         }
 
-        $('btn-history').addEventListener('click', function () {
-            renderHistory();
-            $('modal-history').classList.remove('hidden');
-            $('modal-history').classList.add('flex');
-        });
-        function closeHistory() {
-            $('modal-history').classList.add('hidden');
-            $('modal-history').classList.remove('flex');
+        function openDb() {
+            renderDb();
+            $('modal-db').classList.remove('hidden');
+            $('modal-db').classList.add('flex');
         }
-        $('close-history').addEventListener('click', closeHistory);
-        $('done-history').addEventListener('click', closeHistory);
-        $('clear-history').addEventListener('click', function () {
-            localStorage.removeItem('cotiza3d_history');
-            renderHistory();
+        function closeDb() {
+            $('modal-db').classList.add('hidden');
+            $('modal-db').classList.remove('flex');
+        }
+
+        $('btn-db').addEventListener('click', openDb);
+        $('close-db').addEventListener('click', closeDb);
+        $('modal-db').addEventListener('click', function (e) { if (e.target === $('modal-db')) closeDb(); });
+        $('db-search-input').addEventListener('input', renderDb);
+        $('db-search-field').addEventListener('change', renderDb);
+        $('clear-db').addEventListener('click', function () {
+            if (!confirm('¿Borrar toda la base de clientes y trabajos?')) return;
+            setDb([]);
+            renderDb();
         });
 
+        $('btn-export-db').addEventListener('click', function () {
+            const blob = new Blob([JSON.stringify(getDb(), null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'cotiza3d-clientes-' + todayIso() + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        $('input-import-db').addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+                try {
+                    const imported = JSON.parse(reader.result);
+                    if (!Array.isArray(imported)) throw new Error('Formato inválido');
+                    const merged = imported.concat(getDb());
+                    setDb(merged.slice(0, 500));
+                    renderDb();
+                    showToast('Base importada correctamente');
+                } catch (_err) {
+                    showToast('Archivo JSON inválido');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        $('order-date').value = todayIso();
         loadPrefs();
+        refreshClientPicker();
         calculate();
     });
     </script>
