@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="/Cotiza3d/icon-192.png">
+    <title>Cotiza3D · Calculadora de Costos FDM y Resina</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-36">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white px-4 py-3 sticky top-0 z-30 shadow-md">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-base leading-tight truncate">Cotiza3D</h1>
+                    <p class="text-[11px] text-slate-400 leading-tight truncate">Presupuestos FDM &amp; Resina · AmSurDev</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <select id="currency-select" aria-label="Moneda" class="bg-slate-800 border border-slate-700 text-white text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none">
+                    <option value="$">$ (ARS/MXN)</option>
+                    <option value="US$">US$ (USD)</option>
+                    <option value="€">€ (EUR)</option>
+                </select>
+                <button id="btn-history" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+                    Historial
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto p-3 sm:p-4 space-y-3.5">
+
+        <!-- Selector de Tecnología -->
+        <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-2 gap-1.5">
+            <button id="tab-fdm" type="button" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 text-white shadow-xs transition cursor-pointer flex items-center justify-center gap-2">
+                <span>🧵 Filamento (FDM)</span>
+            </button>
+            <button id="tab-resin" type="button" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2">
+                <span>🧪 Resina (SLA/MSLA)</span>
+            </button>
+        </div>
+
+        <!-- Datos del Proyecto -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="sm:col-span-2">
+                    <label for="project-name" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre de la pieza / cliente</label>
+                    <input id="project-name" type="text" placeholder="Ej: Engranaje PETG / Figura 15 cm" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                    <label for="project-qty" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Cantidad (unidades)</label>
+                    <input id="project-qty" type="number" min="1" step="1" value="1" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500">
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN FILAMENTO (FDM) ==================== -->
+        <div id="panel-fdm" class="space-y-3.5">
+
+            <!-- Material y Bobina -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-bold text-sm text-slate-900">1. Material y Bobina</h2>
+                    <span class="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">FDM</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label for="fdm-material-type" class="block text-[11px] font-semibold text-slate-600 mb-1">Tipo</label>
+                        <select id="fdm-material-type" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold">
+                            <option value="PLA">PLA / PLA+</option>
+                            <option value="PETG">PETG</option>
+                            <option value="ABS">ABS / ASA</option>
+                            <option value="TPU">TPU (Flexible)</option>
+                            <option value="NYLON">Nylon / CF</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="fdm-spool-price" class="block text-[11px] font-semibold text-slate-600 mb-1">Precio rollo</label>
+                        <input id="fdm-spool-price" type="number" min="0" step="any" value="22000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label for="fdm-spool-weight" class="block text-[11px] font-semibold text-slate-600 mb-1">Peso rollo (g)</label>
+                        <input id="fdm-spool-weight" type="number" min="1" step="1" value="1000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <div>
+                        <label for="fdm-part-grams" class="block text-[11px] font-semibold text-slate-600 mb-1">Pieza + soportes (g)</label>
+                        <input id="fdm-part-grams" type="number" min="0" step="0.1" value="85" class="w-full px-3 py-2 bg-sky-50/70 border border-sky-300 rounded-xl text-sm font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label for="fdm-hours" class="block text-[11px] font-semibold text-slate-600 mb-1">Tiempo impresión (hs)</label>
+                        <input id="fdm-hours" type="number" min="0" step="0.1" value="3.5" class="w-full px-3 py-2 bg-sky-50/70 border border-sky-300 rounded-xl text-sm font-bold text-slate-900">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Purgado y Cambio de Color (Multicolor) -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-bold text-sm text-slate-900">2. Purgado y Cambio de Color</h2>
+                        <p class="text-[11px] text-slate-500">AMS / MMU / CFS / Torre de purga</p>
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input id="fdm-multicolor-toggle" type="checkbox" class="w-4 h-4 rounded accent-sky-600">
+                        <span class="text-xs font-bold text-slate-700">Activar</span>
+                    </label>
+                </div>
+
+                <div id="fdm-multicolor-body" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
+                    <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                        <button id="purge-mode-direct" type="button" class="py-1.5 px-2 rounded-lg bg-white text-slate-900 shadow-2xs cursor-pointer">Gramos del laminador</button>
+                        <button id="purge-mode-auto" type="button" class="py-1.5 px-2 rounded-lg text-slate-600 cursor-pointer">Calcular por cambios</button>
+                    </div>
+
+                    <div id="purge-direct-box">
+                        <label for="fdm-purge-grams-direct" class="block text-[11px] font-semibold text-slate-600 mb-1">Total purga + torre de limpieza (g)</label>
+                        <input id="fdm-purge-grams-direct" type="number" min="0" step="0.1" value="0" class="w-full px-3 py-2 bg-amber-50/70 border border-amber-300 rounded-xl text-sm font-bold">
+                        <p class="text-[10px] text-slate-500 mt-1">Dato de "Flushed + Prime Tower" que muestra OrcaSlicer / Bambu Studio.</p>
+                    </div>
+
+                    <div id="purge-auto-box" class="hidden grid grid-cols-3 gap-2">
+                        <div>
+                            <label for="fdm-color-changes" class="block text-[11px] font-semibold text-slate-600 mb-1">Cambios</label>
+                            <input id="fdm-color-changes" type="number" min="0" step="1" value="25" class="w-full px-2.5 py-2 bg-amber-50/70 border border-amber-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label for="fdm-grams-per-purge" class="block text-[11px] font-semibold text-slate-600 mb-1">g / purga</label>
+                            <input id="fdm-grams-per-purge" type="number" min="0" step="0.05" value="0.8" class="w-full px-2.5 py-2 bg-amber-50/70 border border-amber-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label for="fdm-tower-grams" class="block text-[11px] font-semibold text-slate-600 mb-1">Torre (g)</label>
+                            <input id="fdm-tower-grams" type="number" min="0" step="0.1" value="12" class="w-full px-2.5 py-2 bg-amber-50/70 border border-amber-300 rounded-xl text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                        <span class="text-amber-900 font-medium">Desperdicio multicolor calculado:</span>
+                        <span id="fdm-purge-summary" class="font-extrabold text-amber-950">0 g (0%)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Energía y Desgaste Máquina FDM -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+                <h2 class="font-bold text-sm text-slate-900">3. Electricidad y Desgaste Impresora</h2>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label for="fdm-watts" class="block text-[11px] font-semibold text-slate-600 mb-1">Consumo (W)</label>
+                        <input id="fdm-watts" type="number" min="0" step="10" value="150" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label for="fdm-kwh-price" class="block text-[11px] font-semibold text-slate-600 mb-1">Costo kWh</label>
+                        <input id="fdm-kwh-price" type="number" min="0" step="any" value="180" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label for="fdm-wear-hour" class="block text-[11px] font-semibold text-slate-600 mb-1">Desgaste / h</label>
+                        <input id="fdm-wear-hour" type="number" min="0" step="any" value="350" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== SECCIÓN RESINA (SLA/MSLA) ==================== -->
+        <div id="panel-resin" class="hidden space-y-3.5">
+
+            <!-- Resina y Volumen -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-bold text-sm text-slate-900">1. Resina y Volumen</h2>
+                    <span class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">SLA / MSLA</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label for="resin-type" class="block text-[11px] font-semibold text-slate-600 mb-1">Tipo de resina</label>
+                        <select id="resin-type" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold">
+                            <option value="Estándar">Estándar</option>
+                            <option value="ABS-Like">ABS-Like / Tough</option>
+                            <option value="Lavable al agua">Lavable al agua</option>
+                            <option value="Flexible">Flexible / Dental</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="resin-bottle-price" class="block text-[11px] font-semibold text-slate-600 mb-1">Precio botella</label>
+                        <input id="resin-bottle-price" type="number" min="0" step="any" value="42000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label for="resin-bottle-ml" class="block text-[11px] font-semibold text-slate-600 mb-1">Contenido (ml)</label>
+                        <input id="resin-bottle-ml" type="number" min="1" step="1" value="1000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <div>
+                        <label for="resin-used-ml" class="block text-[11px] font-semibold text-slate-600 mb-1">Pieza + soportes (ml)</label>
+                        <input id="resin-used-ml" type="number" min="0" step="0.1" value="45" class="w-full px-3 py-2 bg-purple-50/70 border border-purple-300 rounded-xl text-sm font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label for="resin-hours" class="block text-[11px] font-semibold text-slate-600 mb-1">Impresión + Curado (hs)</label>
+                        <input id="resin-hours" type="number" min="0" step="0.1" value="2.5" class="w-full px-3 py-2 bg-purple-50/70 border border-purple-300 rounded-xl text-sm font-bold text-slate-900">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Consumibles de Resina (IPA, FEP, LCD, Guantes) -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+                <div>
+                    <h2 class="font-bold text-sm text-slate-900">2. Lavado (IPA), FEP/LCD y Energía</h2>
+                    <p class="text-[11px] text-slate-500">Consumibles críticos propios de impresión en resina</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <div>
+                        <label for="resin-ipa-cost" class="block text-[11px] font-semibold text-slate-600 mb-1">Lavado IPA / guantes</label>
+                        <input id="resin-ipa-cost" type="number" min="0" step="any" value="900" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label for="resin-fep-hour" class="block text-[11px] font-semibold text-slate-600 mb-1">Desgaste FEP+LCD / h</label>
+                        <input id="resin-fep-hour" type="number" min="0" step="any" value="650" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label for="resin-watts" class="block text-[11px] font-semibold text-slate-600 mb-1">Consumo (W)</label>
+                        <input id="resin-watts" type="number" min="0" step="10" value="90" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== SECCIÓN COMÚN: FALLOS, MANO DE OBRA Y MARGEN ==================== -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+            <h2 class="font-bold text-sm text-slate-900">Mano de Obra, Riesgo y Ganancia</h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                    <label for="common-fail-pct" class="block text-[11px] font-semibold text-slate-600 mb-1">% Fallos / merma</label>
+                    <input id="common-fail-pct" type="number" min="0" max="100" step="1" value="10" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                </div>
+                <div>
+                    <label for="common-labor-mins" class="block text-[11px] font-semibold text-slate-600 mb-1">Post-proceso (min)</label>
+                    <input id="common-labor-mins" type="number" min="0" step="5" value="20" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                </div>
+                <div>
+                    <label for="common-labor-hour" class="block text-[11px] font-semibold text-slate-600 mb-1">Valor hora trabajo</label>
+                    <input id="common-labor-hour" type="number" min="0" step="any" value="4500" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                </div>
+                <div>
+                    <label for="common-extras" class="block text-[11px] font-semibold text-slate-600 mb-1">Insumos extra</label>
+                    <input id="common-extras" type="number" min="0" step="any" value="0" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                </div>
+            </div>
+
+            <div class="pt-1">
+                <div class="flex items-center justify-between text-xs mb-1">
+                    <label for="common-margin-pct" class="font-bold text-slate-700">Margen de ganancia sobre costo</label>
+                    <span id="margin-badge" class="font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">100% (x2.0)</span>
+                </div>
+                <input id="common-margin-pct" type="range" min="10" max="400" step="5" value="100" class="w-full accent-emerald-600 cursor-pointer">
+                <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                    <span>10% (Mayorista)</span>
+                    <span>100% (Estándar x2)</span>
+                    <span>250% (Detalle/Única)</span>
+                    <span>400%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Desglose Detallado -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2 text-xs">
+            <h3 class="font-bold text-slate-900 text-sm">Desglose por unidad</h3>
+            <div class="divide-y divide-slate-100">
+                <div class="py-1.5 flex justify-between">
+                    <span class="text-slate-600">Material principal:</span>
+                    <span id="out-mat-cost" class="font-semibold text-slate-900">$ 0</span>
+                </div>
+                <div id="out-purge-row" class="py-1.5 flex justify-between">
+                    <span class="text-amber-700 font-medium">Desperdicio purgado / torre:</span>
+                    <span id="out-purge-cost" class="font-semibold text-amber-800">$ 0</span>
+                </div>
+                <div class="py-1.5 flex justify-between">
+                    <span class="text-slate-600">Energía + desgaste máquina/consumibles:</span>
+                    <span id="out-machine-cost" class="font-semibold text-slate-900">$ 0</span>
+                </div>
+                <div class="py-1.5 flex justify-between">
+                    <span class="text-slate-600">Mano de obra + extras + margen fallos:</span>
+                    <span id="out-labor-fail-cost" class="font-semibold text-slate-900">$ 0</span>
+                </div>
+                <div class="py-1.5 flex justify-between font-bold text-slate-800">
+                    <span>Costo real de producción (c/u):</span>
+                    <span id="out-unit-cost">$ 0</span>
+                </div>
+                <div class="py-1.5 flex justify-between font-bold text-emerald-700">
+                    <span>Ganancia neta estimada (total):</span>
+                    <span id="out-total-profit">$ 0</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Barra Inferior Fija de Resultado y Acción -->
+    <footer class="fixed bottom-0 inset-x-0 bg-slate-900 text-white border-t border-slate-800 px-4 py-3 z-30 shadow-2xl">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <div class="text-[11px] text-slate-400 font-medium truncate">
+                    Precio sugerido (<span id="out-qty-label">1 u.</span> · <span id="out-unit-price-mini">$ 0 c/u</span>)
+                </div>
+                <div id="out-final-price" class="text-xl sm:text-2xl font-extrabold text-emerald-400 leading-tight truncate">$ 0</div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-save-quote" type="button" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs px-3 py-2.5 rounded-xl border border-slate-700 transition cursor-pointer">
+                    Guardar
+                </button>
+                <button id="btn-copy-whatsapp" type="button" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5">
+                    <span>Copiar presupuesto</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast de confirmación -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-slate-700 z-50 hidden"></div>
+
+    <!-- Modal Historial -->
+    <div id="modal-history" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                <h2 class="font-bold text-sm">Cotizaciones guardadas</h2>
+                <button id="close-history" type="button" class="bg-slate-800 text-slate-200 hover:text-white text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer">Cerrar</button>
+            </div>
+            <div id="history-list" class="p-3 space-y-2 max-h-[65vh] overflow-y-auto text-xs"></div>
+            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+                <button id="clear-history" type="button" class="text-rose-600 font-bold text-xs cursor-pointer">Borrar historial</button>
+                <button id="done-history" type="button" class="bg-slate-900 text-white font-bold text-xs px-4 py-1.5 rounded-xl cursor-pointer">Listo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let mode = 'fdm'; // 'fdm' | 'resin'
+        let purgeMode = 'direct'; // 'direct' | 'auto'
+
+        const $ = function (id) { return document.getElementById(id); };
+
+        function showToast(msg) {
+            const t = $('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2200);
+        }
+
+        function formatMoney(val) {
+            const cur = $('currency-select').value;
+            const rounded = cur === '$' ? Math.round(val) : Number(val.toFixed(2));
+            return cur + ' ' + rounded.toLocaleString('es-AR');
+        }
+
+        function num(id) {
+            const v = parseFloat($(id).value);
+            return isNaN(v) || v < 0 ? 0 : v;
+        }
+
+        // Tabs FDM / Resina
+        function setMode(newMode) {
+            mode = newMode;
+            if (mode === 'fdm') {
+                $('panel-fdm').classList.remove('hidden');
+                $('panel-resin').classList.add('hidden');
+                $('tab-fdm').className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 text-white shadow-xs transition cursor-pointer flex items-center justify-center gap-2';
+                $('tab-resin').className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2';
+            } else {
+                $('panel-resin').classList.remove('hidden');
+                $('panel-fdm').classList.add('hidden');
+                $('tab-resin').className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-purple-900 text-white shadow-xs transition cursor-pointer flex items-center justify-center gap-2';
+                $('tab-fdm').className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2';
+            }
+            calculate();
+        }
+
+        $('tab-fdm').addEventListener('click', function () { setMode('fdm'); });
+        $('tab-resin').addEventListener('click', function () { setMode('resin'); });
+
+        // Toggle Multicolor
+        $('fdm-multicolor-toggle').addEventListener('change', function (e) {
+            $('fdm-multicolor-body').classList.toggle('hidden', !e.target.checked);
+            calculate();
+        });
+
+        $('purge-mode-direct').addEventListener('click', function () {
+            purgeMode = 'direct';
+            $('purge-direct-box').classList.remove('hidden');
+            $('purge-auto-box').classList.add('hidden');
+            $('purge-mode-direct').className = 'py-1.5 px-2 rounded-lg bg-white text-slate-900 shadow-2xs cursor-pointer';
+            $('purge-mode-auto').className = 'py-1.5 px-2 rounded-lg text-slate-600 cursor-pointer';
+            calculate();
+        });
+
+        $('purge-mode-auto').addEventListener('click', function () {
+            purgeMode = 'auto';
+            $('purge-auto-box').classList.remove('hidden');
+            $('purge-direct-box').classList.add('hidden');
+            $('purge-mode-auto').className = 'py-1.5 px-2 rounded-lg bg-white text-slate-900 shadow-2xs cursor-pointer';
+            $('purge-mode-direct').className = 'py-1.5 px-2 rounded-lg text-slate-600 cursor-pointer';
+            calculate();
+        });
+
+        function savePrefs() {
+            const prefs = {
+                currency: $('currency-select').value,
+                fdmSpoolPrice: $('fdm-spool-price').value,
+                fdmSpoolWeight: $('fdm-spool-weight').value,
+                fdmWatts: $('fdm-watts').value,
+                fdmKwhPrice: $('fdm-kwh-price').value,
+                fdmWearHour: $('fdm-wear-hour').value,
+                resinBottlePrice: $('resin-bottle-price').value,
+                resinBottleMl: $('resin-bottle-ml').value,
+                resinIpaCost: $('resin-ipa-cost').value,
+                resinFepHour: $('resin-fep-hour').value,
+                resinWatts: $('resin-watts').value,
+                commonFailPct: $('common-fail-pct').value,
+                commonLaborHour: $('common-labor-hour').value,
+                commonMarginPct: $('common-margin-pct').value
+            };
+            localStorage.setItem('cotiza3d_prefs', JSON.stringify(prefs));
+        }
+
+        function loadPrefs() {
+            try {
+                const prefs = JSON.parse(localStorage.getItem('cotiza3d_prefs') || 'null');
+                if (!prefs) return;
+                if (prefs.currency) $('currency-select').value = prefs.currency;
+                if (prefs.fdmSpoolPrice) $('fdm-spool-price').value = prefs.fdmSpoolPrice;
+                if (prefs.fdmSpoolWeight) $('fdm-spool-weight').value = prefs.fdmSpoolWeight;
+                if (prefs.fdmWatts) $('fdm-watts').value = prefs.fdmWatts;
+                if (prefs.fdmKwhPrice) $('fdm-kwh-price').value = prefs.fdmKwhPrice;
+                if (prefs.fdmWearHour) $('fdm-wear-hour').value = prefs.fdmWearHour;
+                if (prefs.resinBottlePrice) $('resin-bottle-price').value = prefs.resinBottlePrice;
+                if (prefs.resinBottleMl) $('resin-bottle-ml').value = prefs.resinBottleMl;
+                if (prefs.resinIpaCost) $('resin-ipa-cost').value = prefs.resinIpaCost;
+                if (prefs.resinFepHour) $('resin-fep-hour').value = prefs.resinFepHour;
+                if (prefs.resinWatts) $('resin-watts').value = prefs.resinWatts;
+                if (prefs.commonFailPct) $('common-fail-pct').value = prefs.commonFailPct;
+                if (prefs.commonLaborHour) $('common-labor-hour').value = prefs.commonLaborHour;
+                if (prefs.commonMarginPct) $('common-margin-pct').value = prefs.commonMarginPct;
+            } catch (_e) {}
+        }
+
+        let lastCalc = null;
+
+        function calculate() {
+            const qty = Math.max(1, Math.round(num('project-qty') || 1));
+            const failPct = num('common-fail-pct');
+            const laborMins = num('common-labor-mins');
+            const laborHour = num('common-labor-hour');
+            const extras = num('common-extras');
+            const marginPct = num('common-margin-pct');
+
+            const mult = (1 + marginPct / 100).toFixed(2);
+            $('margin-badge').textContent = marginPct + '% (x' + mult + ')';
+
+            let matCost = 0;
+            let purgeCost = 0;
+            let machineCost = 0;
+            let detailLine = '';
+
+            if (mode === 'fdm') {
+                const spoolPrice = num('fdm-spool-price');
+                const spoolWeight = Math.max(1, num('fdm-spool-weight'));
+                const costPerGram = spoolPrice / spoolWeight;
+                const partGrams = num('fdm-part-grams');
+                const hours = num('fdm-hours');
+                const watts = num('fdm-watts');
+                const kwhPrice = num('fdm-kwh-price');
+                const wearHour = num('fdm-wear-hour');
+
+                matCost = partGrams * costPerGram;
+
+                let purgeGrams = 0;
+                if ($('fdm-multicolor-toggle').checked) {
+                    if (purgeMode === 'direct') {
+                        purgeGrams = num('fdm-purge-grams-direct');
+                    } else {
+                        purgeGrams = (num('fdm-color-changes') * num('fdm-grams-per-purge')) + num('fdm-tower-grams');
+                    }
+                    const totalGrams = partGrams + purgeGrams;
+                    const wasteShare = totalGrams > 0 ? Math.round((purgeGrams / totalGrams) * 100) : 0;
+                    $('fdm-purge-summary').textContent = purgeGrams.toFixed(1) + ' g (' + wasteShare + '% del filamento)';
+                }
+
+                purgeCost = purgeGrams * costPerGram;
+                const energyCost = (watts / 1000) * hours * kwhPrice;
+                machineCost = energyCost + (hours * wearHour);
+
+                $('out-purge-row').classList.remove('hidden');
+                detailLine = 'Filamento ' + $('fdm-material-type').value + ' · ' + (partGrams + purgeGrams).toFixed(1) + ' g · ' + hours + ' hs';
+            } else {
+                const bottlePrice = num('resin-bottle-price');
+                const bottleMl = Math.max(1, num('resin-bottle-ml'));
+                const costPerMl = bottlePrice / bottleMl;
+                const usedMl = num('resin-used-ml');
+                const hours = num('resin-hours');
+                const ipaCost = num('resin-ipa-cost');
+                const fepHour = num('resin-fep-hour');
+                const watts = num('resin-watts');
+                const kwhPrice = num('fdm-kwh-price');
+
+                matCost = usedMl * costPerMl;
+                purgeCost = 0;
+                const energyCost = (watts / 1000) * hours * kwhPrice;
+                machineCost = energyCost + ipaCost + (hours * fepHour);
+
+                $('out-purge-row').classList.add('hidden');
+                detailLine = 'Resina ' + $('resin-type').value + ' · ' + usedMl.toFixed(1) + ' ml · ' + hours + ' hs';
+            }
+
+            const baseProduction = matCost + purgeCost + machineCost;
+            const failCost = baseProduction * (failPct / 100);
+            const laborCost = (laborMins / 60) * laborHour;
+            const laborAndFail = laborCost + extras + failCost;
+
+            const unitCost = baseProduction + laborAndFail;
+            const unitPrice = unitCost * (1 + marginPct / 100);
+            const totalPrice = unitPrice * qty;
+            const totalProfit = (unitPrice - unitCost) * qty;
+
+            $('out-mat-cost').textContent = formatMoney(matCost);
+            $('out-purge-cost').textContent = formatMoney(purgeCost);
+            $('out-machine-cost').textContent = formatMoney(machineCost);
+            $('out-labor-fail-cost').textContent = formatMoney(laborAndFail);
+            $('out-unit-cost').textContent = formatMoney(unitCost);
+            $('out-total-profit').textContent = formatMoney(totalProfit);
+            $('out-qty-label').textContent = qty + (qty === 1 ? ' u.' : ' u.');
+            $('out-unit-price-mini').textContent = formatMoney(unitPrice) + ' c/u';
+            $('out-final-price').textContent = formatMoney(totalPrice);
+
+            lastCalc = {
+                name: ($('project-name').value.trim() || 'Pieza impresa en 3D'),
+                mode: mode === 'fdm' ? 'Filamento (FDM)' : 'Resina (SLA)',
+                detailLine: detailLine,
+                qty: qty,
+                unitPrice: formatMoney(unitPrice),
+                totalPrice: formatMoney(totalPrice),
+                unitCost: formatMoney(unitCost),
+                date: new Date().toLocaleDateString('es-AR')
+            };
+
+            savePrefs();
+        }
+
+        document.querySelectorAll('input, select').forEach(function (el) {
+            el.addEventListener('input', calculate);
+            el.addEventListener('change', calculate);
+        });
+
+        // Copiar presupuesto listo para WhatsApp
+        $('btn-copy-whatsapp').addEventListener('click', async function () {
+            if (!lastCalc) return;
+            const text =
+                '📐 *Presupuesto Impresión 3D - Cotiza3D*\n' +
+                '• *Trabajo:* ' + lastCalc.name + '\n' +
+                '• *Tecnología:* ' + lastCalc.mode + '\n' +
+                '• *Cantidad:* ' + lastCalc.qty + (lastCalc.qty === 1 ? ' unidad' : ' unidades') + '\n' +
+                '• *Valor unitario:* ' + lastCalc.unitPrice + '\n' +
+                '• *Total estimado:* *' + lastCalc.totalPrice + '*';
+
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Presupuesto copiado para pegar en WhatsApp');
+            } catch (_e) {
+                showToast('No se pudo copiar automáticamente');
+            }
+        });
+
+        // Historial local
+        $('btn-save-quote').addEventListener('click', function () {
+            if (!lastCalc) return;
+            const list = JSON.parse(localStorage.getItem('cotiza3d_history') || '[]');
+            list.unshift(lastCalc);
+            localStorage.setItem('cotiza3d_history', JSON.stringify(list.slice(0, 25)));
+            showToast('Cotización guardada en el historial');
+        });
+
+        function renderHistory() {
+            const list = JSON.parse(localStorage.getItem('cotiza3d_history') || '[]');
+            const container = $('history-list');
+            if (!list.length) {
+                container.innerHTML = '<div class="text-center text-slate-500 py-6">Todavía no guardaste cotizaciones.</div>';
+                return;
+            }
+            container.innerHTML = list.map(function (item) {
+                return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                        '<div class="font-bold text-slate-900 truncate">' + item.name + ' (' + item.qty + ' u.)</div>' +
+                        '<div class="text-[11px] text-slate-500 truncate">' + item.detailLine + ' · ' + item.date + '</div>' +
+                    '</div>' +
+                    '<div class="text-right shrink-0">' +
+                        '<div class="font-extrabold text-emerald-700">' + item.totalPrice + '</div>' +
+                        '<div class="text-[10px] text-slate-400">Costo: ' + item.unitCost + '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        $('btn-history').addEventListener('click', function () {
+            renderHistory();
+            $('modal-history').classList.remove('hidden');
+            $('modal-history').classList.add('flex');
+        });
+        function closeHistory() {
+            $('modal-history').classList.add('hidden');
+            $('modal-history').classList.remove('flex');
+        }
+        $('close-history').addEventListener('click', closeHistory);
+        $('done-history').addEventListener('click', closeHistory);
+        $('clear-history').addEventListener('click', function () {
+            localStorage.removeItem('cotiza3d_history');
+            renderHistory();
+        });
+
+        loadPrefs();
+        calculate();
+    });
+    </script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/Cotiza3d/sw.js');
+        });
+      }
+    </script>
+</body>
+</html>
