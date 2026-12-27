@@ -354,7 +354,7 @@
             </section>
         </div>
 
-        <!-- ==================== MANO DE OBRA, RIESGO, GANANCIA Y DESCUENTO ==================== -->
+        <!-- ==================== MANO DE OBRA, RIESGO, GANANCIA, DESCUENTO Y SEÑA ==================== -->
         <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-3">
             <h2 class="font-bold text-sm text-slate-900">Mano de Obra, Riesgo y Ganancia</h2>
 
@@ -437,6 +437,17 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Seña / anticipo (monto fijo) -->
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <div>
+                    <label for="deposit-amount" class="font-bold text-slate-900">Seña / anticipo (monto fijo)</label>
+                    <p class="text-[11px] text-slate-500">Se descuenta del total en el saldo a pagar</p>
+                </div>
+                <div class="w-32">
+                    <input id="deposit-amount" type="number" min="0" step="any" value="0" class="w-full px-3 py-1.5 bg-emerald-50/70 border border-emerald-300 rounded-xl text-xs font-extrabold text-slate-900 text-right">
+                </div>
+            </div>
         </section>
 
         <!-- Desglose Detallado -->
@@ -471,11 +482,24 @@
                     <span id="out-discount-label">Descuento por cantidad (0%):</span>
                     <span id="out-discount-amount">- $ 0</span>
                 </div>
+                <div class="py-1.5 flex justify-between font-extrabold text-slate-900">
+                    <span>Total del presupuesto:</span>
+                    <span id="out-total-quote">$ 0</span>
+                </div>
+                <div class="py-1.5 flex justify-between font-bold text-amber-700">
+                    <span>Seña / anticipo:</span>
+                    <span id="out-deposit-amount">- $ 0</span>
+                </div>
+                <div class="py-1.5 flex justify-between font-extrabold text-emerald-700">
+                    <span>Saldo a pagar:</span>
+                    <span id="out-balance-due">$ 0</span>
+                </div>
                 <div class="py-1.5 flex justify-between font-bold text-emerald-700">
                     <span>Ganancia neta estimada (post-descuento):</span>
                     <span id="out-total-profit">$ 0</span>
                 </div>
             </div>
+            <p id="deposit-warning" class="text-[11px] text-amber-700 font-semibold hidden">La seña ingresada supera el total del presupuesto; el saldo se ajustó a 0.</p>
         </section>
     </main>
 
@@ -484,7 +508,7 @@
         <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
             <div class="min-w-0">
                 <div class="text-[11px] text-slate-400 font-medium truncate">
-                    Total final (<span id="out-qty-label">1 u.</span> · <span id="out-unit-price-mini">$ 0 c/u</span>)
+                    <span id="out-footer-label">Total final</span> (<span id="out-qty-label">1 u.</span> · <span id="out-unit-price-mini">$ 0 c/u</span>)
                 </div>
                 <div id="out-final-price" class="text-lg sm:text-2xl font-extrabold text-emerald-400 leading-tight truncate">$ 0</div>
             </div>
@@ -506,7 +530,7 @@
     <!-- Toast -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-slate-700 z-50 hidden"></div>
 
-    <!-- Modal Registro / Edición del Emisor (quien descarga la app) -->
+    <!-- Modal Registro / Edición del Emisor -->
     <div id="modal-issuer" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div class="bg-slate-900 text-white px-4 py-3">
@@ -648,9 +672,17 @@
                             <span>Unitario final con descuento:</span>
                             <span id="pdf-sum-unit-final" class="font-semibold"></span>
                         </div>
-                        <div class="flex justify-between py-2 text-base font-extrabold text-slate-900 border-t-2 border-slate-900">
-                            <span>TOTAL A PAGAR:</span>
-                            <span id="pdf-sum-total" class="text-emerald-700"></span>
+                        <div class="flex justify-between py-1.5 text-sm font-extrabold text-slate-900 border-t-2 border-slate-900">
+                            <span>TOTAL PRESUPUESTO:</span>
+                            <span id="pdf-sum-total"></span>
+                        </div>
+                        <div class="flex justify-between py-1 text-amber-700 font-bold">
+                            <span>Seña / anticipo:</span>
+                            <span id="pdf-sum-deposit"></span>
+                        </div>
+                        <div class="flex justify-between py-2 text-base font-extrabold text-emerald-700 border-t border-slate-200">
+                            <span>SALDO A PAGAR:</span>
+                            <span id="pdf-sum-balance"></span>
                         </div>
                     </div>
                 </div>
@@ -928,6 +960,7 @@
             const laborHour = num('common-labor-hour');
             const extras = num('common-extras');
             const marginPct = num('common-margin-pct');
+            const depositRaw = num('deposit-amount');
 
             const mult = (1 + marginPct / 100).toFixed(2);
             $('margin-badge').textContent = marginPct + '% (x' + mult + ')';
@@ -996,6 +1029,11 @@
             const discountAmount = subtotalBeforeDiscount * (discountPct / 100);
             const finalPrice = subtotalBeforeDiscount - discountAmount;
             const finalUnitPrice = finalPrice / qty;
+
+            const exceedsDeposit = depositRaw > finalPrice;
+            const depositApplied = Math.min(depositRaw, finalPrice);
+            const balanceDue = Math.max(0, finalPrice - depositRaw);
+
             const totalCost = unitCost * qty;
             const totalProfit = finalPrice - totalCost;
 
@@ -1008,11 +1046,16 @@
             $('out-subtotal').textContent = formatMoney(subtotalBeforeDiscount);
             $('out-discount-label').textContent = 'Descuento por cantidad (' + discountPct + '%):';
             $('out-discount-amount').textContent = '- ' + formatMoney(discountAmount);
+            $('out-total-quote').textContent = formatMoney(finalPrice);
+            $('out-deposit-amount').textContent = '- ' + formatMoney(depositApplied);
+            $('out-balance-due').textContent = formatMoney(balanceDue);
             $('out-total-profit').textContent = formatMoney(totalProfit);
+            $('deposit-warning').classList.toggle('hidden', !exceedsDeposit);
 
             $('out-qty-label').textContent = qty + ' u.';
             $('out-unit-price-mini').textContent = formatMoney(finalUnitPrice) + ' c/u';
-            $('out-final-price').textContent = formatMoney(finalPrice);
+            $('out-footer-label').textContent = depositApplied > 0 ? 'Saldo a pagar' : 'Total final';
+            $('out-final-price').textContent = formatMoney(depositApplied > 0 ? balanceDue : finalPrice);
 
             lastCalc = {
                 id: Date.now(),
@@ -1041,6 +1084,8 @@
                     discountAmount: discountAmount,
                     finalUnitPrice: finalUnitPrice,
                     finalPrice: finalPrice,
+                    deposit: depositApplied,
+                    balanceDue: balanceDue,
                     profit: totalProfit
                 }
             };
@@ -1060,6 +1105,8 @@
             const c = rec.client;
             const j = rec.job;
             const p = rec.pricing;
+            const deposit = p.deposit || 0;
+            const balance = p.balanceDue !== undefined ? p.balanceDue : Math.max(0, p.finalPrice - deposit);
             const lines = ['📐 *Presupuesto Impresión 3D - Cotiza3D*'];
             if (iss.name) lines.push('Emisor: *' + iss.name + '*');
 
@@ -1086,7 +1133,11 @@
             lines.push('• Subtotal (' + j.qty + ' u.): ' + formatMoney(p.subtotal));
             lines.push('• Descuento cantidad (' + p.discountPct + '%): -' + formatMoney(p.discountAmount));
             lines.push('• Unitario final: ' + formatMoney(p.finalUnitPrice));
-            lines.push('• *Total final: ' + formatMoney(p.finalPrice) + '*');
+            lines.push('• *Total presupuesto: ' + formatMoney(p.finalPrice) + '*');
+            if (deposit > 0) {
+                lines.push('• Seña / anticipo: -' + formatMoney(deposit));
+                lines.push('• *Saldo a pagar: ' + formatMoney(balance) + '*');
+            }
             lines.push('');
             lines.push('_Presupuesto orientativo sin validez fiscal ni legal (no es factura)._');
 
@@ -1110,6 +1161,8 @@
             const c = lastCalc.client;
             const j = lastCalc.job;
             const p = lastCalc.pricing;
+            const deposit = p.deposit || 0;
+            const balance = p.balanceDue !== undefined ? p.balanceDue : Math.max(0, p.finalPrice - deposit);
 
             $('pdf-issuer-name').textContent = iss.name || 'Emisor sin registrar';
             const contactParts = [];
@@ -1147,6 +1200,8 @@
             $('pdf-sum-disc').textContent = '- ' + formatMoney(p.discountAmount);
             $('pdf-sum-unit-final').textContent = formatMoney(p.finalUnitPrice);
             $('pdf-sum-total').textContent = formatMoney(p.finalPrice);
+            $('pdf-sum-deposit').textContent = '- ' + formatMoney(deposit);
+            $('pdf-sum-balance').textContent = formatMoney(balance);
 
             $('quote-print-overlay').classList.remove('hidden');
         }
@@ -1247,6 +1302,8 @@
                 const c = item.client || {};
                 const j = item.job || {};
                 const p = item.pricing || {};
+                const dep = p.deposit || 0;
+                const bal = p.balanceDue !== undefined ? p.balanceDue : Math.max(0, (p.finalPrice || 0) - dep);
                 return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">' +
                     '<div class="flex items-start justify-between gap-2">' +
                         '<div class="min-w-0 text-left">' +
@@ -1255,7 +1312,8 @@
                             '<div class="text-[10px] text-slate-500">Pedido: ' + escapeHtml(c.orderDate || '-') + ' · Entrega: ' + escapeHtml(c.deliveryDate || '-') + '</div>' +
                         '</div>' +
                         '<div class="text-right shrink-0">' +
-                            '<div class="font-extrabold text-emerald-700 text-sm">' + formatMoney(p.finalPrice || 0) + '</div>' +
+                            '<div class="font-extrabold text-emerald-700 text-sm">' + formatMoney(dep > 0 ? bal : (p.finalPrice || 0)) + '</div>' +
+                            '<div class="text-[10px] text-slate-500">Total: ' + formatMoney(p.finalPrice || 0) + (dep > 0 ? ' · Seña: ' + formatMoney(dep) : '') + '</div>' +
                             '<div class="text-[10px] text-sky-700 font-semibold">Desc: ' + (p.discountPct || 0) + '%</div>' +
                         '</div>' +
                     '</div>' +
@@ -1280,6 +1338,7 @@
                     $('client-email').value = rec.client.email || '';
                     $('order-date').value = rec.client.orderDate || '';
                     $('delivery-date').value = rec.client.deliveryDate || '';
+                    $('deposit-amount').value = (rec.pricing && rec.pricing.deposit) || 0;
                     setMode(rec.mode === 'resin' ? 'resin' : 'fdm');
                     closeDb();
                     showToast('Pedido cargado en la calculadora');
